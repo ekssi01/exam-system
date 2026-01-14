@@ -1,0 +1,20 @@
+{
+  "name": "examtest",
+  "version": "1.0.0",
+  "description": "This workspace contains a minimal, production-oriented foundation for a web-based exam system built with **Vanilla HTML, CSS, and JavaScript** (no frameworks, no build tools).",
+  "main": "app.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.57.0",
+    "playwright": "^1.57.0"
+  }
+}

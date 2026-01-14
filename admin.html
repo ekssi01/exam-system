@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>German Exam — Admin</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1 class="brand">German Exam — Admin</h1>
+    <div class="controls">
+      <label for="lang-select-admin" class="visually-hidden">Language</label>
+      <select id="lang-select-admin" aria-label="Language selector">
+        <option value="en">English</option>
+        <option value="de">Deutsch</option>
+        <option value="ar">العربية</option>
+      </select>
+      <a href="index.html" class="link">Student</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <h2 data-i18n="admin_title">Admin Panel</h2>
+      <p data-i18n="admin_text">Manage exams, students and settings here. (Feature work is incremental.)</p>
+      <div class="actions">
+        <button id="create-exam">Create Exam</button>
+      </div>
+    </section>
+
+    <!-- Exams Builder Section -->
+    <section id="exams" aria-live="polite">
+      <h3>Exams</h3>
+      <div class="exam-controls">
+        <input id="search-exam" placeholder="Search exams" aria-label="Search exams">
+        <button id="create-exam" class="primary">Create Exam</button>
+      </div>
+
+      <div class="exams-list-wrapper" style="margin-top:.5rem">
+        <div id="exams-list" class="exams-list" role="list">
+          <!-- dynamic exam list -->
+        </div>
+      </div>
+
+      <!-- Exam Modal (create / edit) -->
+      <div id="exam-modal" class="modal" role="dialog" aria-modal="true" aria-hidden="true" hidden>
+        <div class="modal-panel" role="document">
+          <header class="modal-header">
+            <h4 id="exam-modal-title">Create Exam</h4>
+            <button id="exam-modal-close" class="modal-close" aria-label="Close">✕</button>
+          </header>
+          <div class="modal-body">
+            <form id="exam-form">
+              <label class="stack">Name<br><input id="exam-name" required></label>
+              <label class="stack">Level<br>
+                <select id="exam-level">
+                  <option value="A1">A1</option>
+                  <option value="A2">A2</option>
+                  <option value="B1">B1</option>
+                </select>
+              </label>
+              <label class="stack">Total duration (minutes)<br><input id="exam-duration" type="number" min="1"></label>
+
+              <hr>
+              <h5>Questions</h5>
+              <div id="question-editor" style="margin-bottom:.5rem">
+                <label class="stack">Type<br>
+                  <select id="q-type">
+                    <option value="mc">Multiple Choice</option>
+                    <option value="short">Short Answer</option>
+                  </select>
+                </label>
+                <label class="stack">Question text<br><textarea id="q-text" rows="3"></textarea></label>
+                <div id="q-options-container" hidden>
+                  <div id="q-options-list"></div>
+                  <button type="button" id="add-q-option" class="secondary">Add option</button>
+                </div>
+                <label class="stack">Time limit (minutes, optional)<br><input id="q-time" type="number" min="0"></label>
+                <div style="margin-top:.5rem"><button type="button" id="add-question" class="secondary">Add question to exam</button></div>
+              </div>
+
+              <h6>Exam Questions</h6>
+              <ul id="exam-questions-list" class="import-list"></ul>
+            </form>
+          </div>
+          <footer class="modal-footer">
+            <button id="exam-cancel" class="secondary">Cancel</button>
+            <button id="exam-save" class="primary">Save Exam</button>
+          </footer>
+        </div>
+      </div>
+
+      <!-- Exam Preview Modal -->
+      <div id="exam-preview-modal" class="modal" role="dialog" aria-modal="true" aria-hidden="true" hidden>
+        <div class="modal-panel" role="document">
+          <header class="modal-header">
+            <h4 id="exam-preview-title">Exam Preview</h4>
+            <button id="exam-preview-close" class="modal-close" aria-label="Close">✕</button>
+          </header>
+          <div class="modal-body">
+            <div id="exam-preview-body"></div>
+          </div>
+          <footer class="modal-footer">
+            <button id="exam-preview-ok" class="primary">OK</button>
+          </footer>
+        </div>
+      </div>
+
+    <section id="submissions" aria-live="polite">
+      <h3>Submissions</h3>
+      <div class="sub-controls">
+        <input id="search-sub" placeholder="Search exam id or date" aria-label="Search submissions">
+        <label><input id="filter-flagged" type="checkbox"> Show flagged only</label>
+        <button id="refresh-submissions" class="secondary">Refresh</button>
+        <button id="export-submissions" class="secondary">Export</button>
+        <button id="import-submissions">Import</button>
+        <input id="import-file" type="file" accept="application/json" style="display:none">
+      </div>
+
+      <div class="sub-import-note" style="margin:.5rem 0;color:var(--muted);font-size:.95rem">Export creates a JSON file of `submission_index` and related `submission_<id>` records. Importing merges submissions safely (no overwrite).</div>
+
+      <div id="submissions-list" class="submissions-list" role="list">
+        <!-- dynamic list -->
+      </div>
+
+      <div id="submission-detail" class="submission-detail" hidden aria-live="polite">
+        <!-- dynamic detail view -->
+      </div>
+
+      <!-- Import Preview Modal -->
+      <div id="import-preview-modal" class="modal" role="dialog" aria-modal="true" aria-hidden="true" hidden>
+        <div class="modal-panel" role="document">
+          <header class="modal-header">
+            <h4 id="import-modal-title">Import Preview</h4>
+            <button id="import-modal-close" class="modal-close" aria-label="Close">✕</button>
+          </header>
+          <div class="modal-body">
+            <div id="import-summary" class="import-summary"></div>
+            <div class="import-actions">
+              <button id="import-select-all-btn" class="secondary">Select all</button>
+              <button id="import-select-none-btn" class="secondary">Select none</button>
+            </div>
+            <div class="import-list-wrapper">
+              <ul id="import-list" class="import-list"></ul>
+            </div>
+          </div>
+          <footer class="modal-footer">
+            <button id="import-cancel" class="secondary">Cancel</button>
+            <button id="import-confirm" class="primary">Confirm Import</button>
+          </footer>
+        </div>
+      </div>
+    </section>
+
+    <section id="status" class="status" aria-live="polite" hidden></section>
+  </main>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

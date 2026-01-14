@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>German Exam — Student</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1 class="brand">German Exam</h1>
+    <div class="controls">
+      <label for="lang-select" class="visually-hidden">Language</label>
+      <select id="lang-select" aria-label="Language selector">
+        <option value="en">English</option>
+        <option value="de">Deutsch</option>
+        <option value="ar">العربية</option>
+      </select>
+      <a id="admin-link" href="admin.html" class="link">Admin</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="welcome">
+      <h2 data-i18n="welcome_title">Welcome</h2>
+      <p data-i18n="welcome_text">Take your German exam from the browser. Click Start when you are ready.</p>
+      <div class="actions">
+        <div class="input-row">
+          <label for="student-id">Student ID</label>
+          <input id="student-id" placeholder="S12345 or your name" aria-label="Student ID">
+        </div>
+
+        <!-- Active exam indicator: shows title, level and duration -->
+        <div id="active-exam-info" class="exam-info hidden" role="status" aria-live="polite" aria-hidden="true">
+          <div class="exam-icon" aria-hidden="true">📘</div>
+          <div class="exam-details">
+            <div id="active-exam-title" class="exam-title"></div>
+            <div class="exam-meta"><span id="active-exam-level"></span> • <span id="active-exam-duration"></span></div>
+          </div>
+        </div>
+
+        <button id="start-exam">Start Exam</button>
+      </div>
+    </section>
+
+    <!-- Exam runner (hidden until exam starts) -->
+    <section id="exam-runner" hidden aria-live="polite">
+      <div class="exam-header">
+        <div class="left">
+          <div class="timer" id="timer" aria-label="Time remaining">15:00</div>
+          <div class="progress small" id="progress">Question <span id="q-index">1</span> / <span id="q-total">1</span></div>
+          <div class="student-info" id="student-info" aria-live="polite"></div>
+        </div>
+        <div class="right">
+          <button id="save-progress" class="secondary">Save</button>
+          <button id="submit-exam" class="danger">Submit</button>
+        </div>
+      </div>
+
+      <!-- Anti-cheat banner (shown when violations occur) -->
+      <div id="cheat-banner" class="cheat-banner" role="status" aria-live="assertive" hidden></div>
+
+      <div id="question-container" class="question-container" role="region" aria-live="polite">
+        <!-- Question content will be injected here -->
+      </div>
+
+      <div class="nav-buttons">
+        <button id="prev-q" class="secondary">Previous</button>
+        <button id="next-q">Next</button>
+      </div>
+    </section>
+
+    <section id="status" aria-live="polite" class="status" hidden></section>
+  </main>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

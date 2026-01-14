@@ -1,0 +1,96 @@
+name: Playwright Tests
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  playwright:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js (LTS)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 'lts/*'
+
+      - name: Install dependencies
+        run: npm ci || npm install
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps
+
+      - name: Create temporary Playwright config for CI (trace/screenshots/videos)
+        run: |
+          cat > playwright.config.js <<'CONFIG'
+          module.exports = {
+            retries: 1,
+            outputDir: 'test-results',
+            reporter: [['list'], ['html', { outputFolder: 'playwright-report', open: 'never' }]],
+            use: {
+              headless: true,
+              screenshot: 'only-on-failure',
+              video: 'retain-on-failure',
+              trace: 'on-first-retry'
+            }
+          };
+          CONFIG
+
+      - name: Run Playwright tests (Chromium)
+        id: run_tests
+        # allow job to continue so we can upload artifacts on failure
+        continue-on-error: true
+        run: npx playwright test --browser=chromium --reporter=list
+
+      - name: Upload Playwright HTML report (on failure)
+        if: ${{ steps.run_tests.outcome == 'failure' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+
+      - name: Upload test artifacts (on failure)
+        if: ${{ steps.run_tests.outcome == 'failure' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            test-results/**
+            playwright-report/**
+
+      - name: Comment on PR with artifact links (on failure, PRs only)
+        if: ${{ steps.run_tests.outcome == 'failure' && github.event_name == 'pull_request' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          echo "Fetching artifacts for run $RUN_ID in $REPO"
+          artifacts_json=$(curl -s -H "Authorization: token $GITHUB_TOKEN" "https://api.github.com/repos/$REPO/actions/runs/$RUN_ID/artifacts")
+          report_id=$(echo "$artifacts_json" | jq -r '.artifacts[] | select(.name=="playwright-report") .id // empty')
+          results_id=$(echo "$artifacts_json" | jq -r '.artifacts[] | select(.name=="test-results") .id // empty')
+          run_url="https://github.com/$REPO/actions/runs/$RUN_ID"
+          artifacts_page_url="https://github.com/$REPO/suites/$RUN_ID/artifacts"
+
+          body="**Playwright tests failed** — artifacts for debugging:\n\n- [Artifacts & downloads]($artifacts_page_url)"
+          if [ -n "$report_id" ]; then
+            report_link="https://api.github.com/repos/$REPO/actions/artifacts/$report_id/zip"
+            body="$body\n- [HTML report (zip)]($report_link)"
+          fi
+          if [ -n "$results_id" ]; then
+            results_link="https://api.github.com/repos/$REPO/actions/artifacts/$results_id/zip"
+            body="$body\n- [Test results (traces/screenshots/videos) (zip)]($results_link)"
+          fi
+          body="$body\n\nRun details: $run_url\n\nPlease download the artifacts to inspect traces/screenshots/videos for debugging.\n\n**Reproduce locally:**\n\n\`\`\`bash\nnpm ci\nnpx playwright install\nnpx playwright test --browser=chromium\nnpx playwright show-trace test-results/*/trace.zip\n\`\`\`"
+
+          # Post comment on the PR
+          echo "Posting comment to PR #$PR_NUMBER"
+          curl -s -H "Authorization: token $GITHUB_TOKEN" -H "Content-Type: application/json" \
+            -X POST "https://api.github.com/repos/$REPO/issues/$PR_NUMBER/comments" \
+            -d "$(jq -n --arg body "$body" '{body: $body}')" >/dev/null
+

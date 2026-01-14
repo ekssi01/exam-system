@@ -1,0 +1,136 @@
+/* Simple, clean, accessible styles for the exam app */
+:root{
+  --bg:#f7f8fb;
+  --panel:#ffffff;
+  --accent:#0b5cff;
+  --muted:#6b7280;
+  --danger:#dc2626;
+  --radius:8px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:#0f172a;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+.site-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:1rem 1.25rem;
+  background:linear-gradient(90deg, #fff, #f3f4f6);
+  border-bottom:1px solid #e6e9ef;
+}
+.brand{margin:0;font-size:1.125rem}
+.controls{display:flex;gap:.75rem;align-items:center}
+.link{color:var(--accent);text-decoration:none}
+.container{max-width:900px;margin:2rem auto;padding:1rem}
+.status{margin-top:1rem;color:var(--muted)}
+.actions{margin-top:1rem}
+button{background:var(--accent);color:#fff;border:0;padding:.6rem .9rem;border-radius:6px;cursor:pointer}
+button:focus{outline:3px solid #bcd3ff}
+.visually-hidden{position:absolute !important;height:1px;width:1px;overflow:hidden;clip:rect(1px,1px,1px,1px);white-space:nowrap}
+@media (max-width:520px){
+  .site-header{padding:.75rem}
+  .container{margin:1rem}
+}
+
+/* Exam runner styles */
+.exam-header{
+  display:flex;justify-content:space-between;align-items:center;padding:.75rem;background:var(--panel);border-radius:6px;border:1px solid #e6e9ef;margin:1rem 0;
+}
+.exam-header .left{display:flex;flex-direction:column}
+.timer{font-weight:700;color:var(--danger);font-size:1rem}
+.progress.small{color:var(--muted);font-size:.9rem}
+.question-container{background:var(--panel);padding:1rem;border-radius:6px;border:1px solid #e6e9ef;margin-bottom:1rem}
+.choices{display:flex;flex-direction:column;gap:.5rem;margin-top:.5rem}
+.choice-label{display:flex;gap:.5rem;align-items:center}
+.choice-label input{margin:0}
+.short-answer{width:100%;padding:.5rem;border:1px solid #e6e9ef;border-radius:6px}
+.nav-buttons{display:flex;gap:.5rem;justify-content:flex-end}
+button.secondary{background:#eef2ff;color:var(--accent);border:1px solid #d7e3ff}
+button.danger{background:var(--danger);color:#fff}
+@media (max-width:520px){
+  .exam-header{flex-direction:column;align-items:flex-start;gap:.5rem}
+  .nav-buttons{justify-content:space-between}
+}
+
+/* Anti-cheat UI */
+.cheat-banner{
+  background:#fff7ed;
+  color:#92400e;
+  border-left:4px solid #f97316;
+  padding:.5rem .75rem;
+  border-radius:6px;
+  margin:1rem 0;
+  font-weight:600;
+}
+/* disable text selection while exam is running */
+.no-select, .no-select *{ -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; user-select:none !important; }
+
+/* Admin: Submissions list and detail */
+.sub-controls{display:flex;gap:.5rem;align-items:center;margin:1rem 0}
+.submissions-list{display:grid;gap:.5rem}
+.submission-row{display:flex;align-items:center;justify-content:space-between;padding:.5rem;border-radius:6px;background:var(--panel);border:1px solid #e6e9ef}
+.submission-meta{display:flex;gap:1rem;align-items:center;font-size:.95rem}
+.submission-actions button{margin-left:.5rem}
+.submission-badge{background:#fff1f2;color:#991b1b;padding:.15rem .4rem;border-radius:999px;font-weight:700;border:1px solid rgba(0,0,0,0.05)}
+.submission-detail{margin-top:1rem;background:var(--panel);padding:1rem;border:1px solid #e6e9ef;border-radius:6px}
+.submission-detail pre{background:#f8fafc;padding:.75rem;border-radius:6px;overflow:auto}
+
+/* Student input and header info */
+.input-row{display:flex;flex-direction:column;gap:.25rem;margin-bottom:.5rem}
+.input-row input{padding:.5rem;border:1px solid #e6e9ef;border-radius:6px}
+.student-info{font-size:.9rem;color:var(--muted);margin-top:.25rem}
+@media (max-width:520px){
+  .sub-controls{flex-direction:column;align-items:flex-start}
+  .submission-row{flex-direction:column;align-items:flex-start}
+}
+
+/* Import/Export helpers */
+.sub-controls button{padding:.4rem .6rem}
+.sub-controls input[type="file"]{display:none}
+.sub-import-note{opacity:.9}
+
+/* Modal: Import preview */
+.modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(4,6,11,0.4);z-index:1200}
+.modal[hidden]{display:none}
+.modal-panel{width:min(880px,95%);background:var(--panel);border-radius:8px;padding:1rem;border:1px solid #e6e9ef;box-shadow:0 10px 30px rgba(2,6,23,.12)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eef2f6;padding-bottom:.5rem}
+.modal-body{padding:.75rem 0;max-height:420px;overflow:hidden}
+.import-summary{font-weight:600;margin-bottom:.5rem}
+.import-list-wrapper{border:1px solid #e6e9ef;border-radius:6px;padding:.5rem;max-height:300px;overflow:auto;background:#fff}
+.import-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.35rem}
+.import-item{display:flex;justify-content:space-between;gap:.5rem;padding:.4rem;border-radius:6px;background:#fbfbfd;border:1px solid #f1f5f9;align-items:center}
+.import-item .left{font-size:.95rem}
+.import-item .right{font-size:.85rem;color:var(--muted)}
+.import-item input[type="checkbox"]{margin-right:.6rem}
+.import-label{display:flex;gap:.5rem;width:100%;justify-content:space-between;align-items:center}
+.import-section-header{font-weight:600;color:var(--muted);padding:.25rem .4rem}
+.import-actions{display:flex;gap:.5rem;align-items:center;margin:.4rem 0}
+.import-actions .secondary{padding:.35rem .6rem;font-size:.9rem}
+
+/* Exams builder */
+.exam-controls{display:flex;gap:.5rem;align-items:center;margin-bottom:.4rem}
+.exams-list{display:flex;flex-direction:column;gap:.5rem}
+.exam-item{display:flex;justify-content:space-between;gap:.5rem;padding:.6rem;border-radius:6px;background:#fff;border:1px solid #eef2f6;align-items:center}
+.exam-item .left{font-size:1rem}
+.exam-item .right{display:flex;gap:.35rem}
+.stack input,.stack select,.stack textarea{width:100%;padding:.4rem;border:1px solid #dfe6f0;border-radius:4px}
+
+/* Active exam indicator styles */
+.exam-info{display:flex;align-items:center;gap:.6rem;padding:.45rem;border-radius:6px;background:#fff;border:1px solid #eef2f6;direction:inherit}
+.exam-info .exam-icon{font-size:1.2rem}
+.exam-info .exam-title{font-weight:600}
+.exam-info .exam-meta{color:var(--muted);font-size:.9rem}
+.exam-info.active{border-left:4px solid var(--accent, #2b8aef)}
+.hidden{display:none !important}
+@media (max-width:520px){.exam-info{flex-direction:column;align-items:flex-start}}
+
+.modal-footer{display:flex;justify-content:flex-end;gap:.5rem;border-top:1px solid #eef2f6;padding-top:.5rem;margin-top:.5rem}
+.modal-close{background:transparent;border:0;font-size:1rem;cursor:pointer}
+@media (max-width:520px){.modal-panel{width:96%}.import-item{flex-direction:column;align-items:flex-start}}
